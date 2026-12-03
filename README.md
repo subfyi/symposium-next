@@ -1,5 +1,36 @@
 # ISESER Next Js Project
 
+## Dependency Baseline
+
+Next 16.5.0, React 19.3.1 and Swiper 14.5.0 are used. react-intl stays on
+10.2.2 to match react-admin-base-bootstrap, and TypeScript stays on 6.0.3 for
+the existing compiler integration. `bun.lock` is the deployment lockfile;
+CI installs it with `bun install --frozen-lockfile`.
+
+## .NET API Configuration
+
+Use `.env.example` as the configuration reference. The local backend listens at
+`http://127.0.0.1:5088/api`. `NEXT_PUBLIC_API_URL` is the browser-reachable API
+address and is fixed during build. `ENDPOINT` (or `API_URL`) optionally overrides
+only server-side requests, including runtime requests from the standalone server.
+Do not expose an internal hostname through `NEXT_PUBLIC_API_URL`.
+
+`NEXT_PUBLIC_CLIENT_ID` and `NEXT_PUBLIC_CLIENT_SECRET` must match an entry in
+the backend's `authentication:clients`. These are public browser client values,
+not confidential credentials. Registration requires `registration:enabled=true`.
+Allow the website origin in backend `cors:origins`. Public conference documents
+require the backend `legacyFiles:documentsRoot` directory to be populated.
+
+```bash
+bun run dev
+node --test tests/api.test.mjs
+bun run build
+```
+
+Year/paper data, authentication, uploads and document links use the .NET API.
+`tests/backend-ui.mjs` exports a real-backend browser check for an isolated test
+environment; it needs seeded publication data and a test account.
+
 ```bash
 yarn install
 yarn run dev

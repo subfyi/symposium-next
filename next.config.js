@@ -5,6 +5,7 @@ const domain = process.env.DOMAIN || process.env.NEXT_PUBLIC_SITE_URL || (isProd
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  turbopack: {root: __dirname},
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || endpoint,
     DOMAIN: domain,
