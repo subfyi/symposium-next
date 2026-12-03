@@ -107,7 +107,7 @@ export default function Header() {
                   </Link>
                 </div>
                 <div className='header-btn ml-auto'>
-                  <a className='theme-btn' href='https://portal.iseser.com/'>
+                  <a className='theme-btn' href='/portal/'>
                     User Area
                   </a>
                 </div>
@@ -233,12 +233,7 @@ export default function Header() {
             </li>
           </ul>
           <ul className='side-social'>
-            <li className='action__text me-3'>
-              <a href='https://portal.iseser.com/auth/login'>login</a>
-            </li>
-            <li className='action__text'>
-              <a href='https://portal.iseser.com/auth/registration'>register</a>
-            </li>
+            <UserLogin />
           </ul>
           <div className='side-btn mb-3'>
             <Link className='theme-btn' href='/documents-all'>
@@ -270,7 +265,7 @@ function UserLogin() {
   if (!!user) {
     return <>
       <li className='action__text'>
-        <a href='https://portal.iseser.com/'>Hello, {user.name} {user.surname}</a>
+        <a href='/portal/'>Hello, {user.name} {user.surname}</a>
       </li>
       <li className='action__text'>
         <a href='#' onClick={logout}>Logout</a>
@@ -280,10 +275,10 @@ function UserLogin() {
 
   return <>
     <li className='action__text'>
-      <a href='https://portal.iseser.com/login' target={'_blank'}>Login</a>
+      <a href='#' onClick={login}>Login</a>
     </li>
     <li className='action__text'>
-      <a href='https://portal.iseser.com/register' target={'_blank'}>register</a>
+      <a href='#' onClick={e => { e.preventDefault(); _login(2) }}>register</a>
     </li>
   </>
 }

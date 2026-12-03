@@ -1,12 +1,11 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useReducer, useState } from 'react'
-import { Button, Col, Form, FormGroup, FormText, Input, Label, Modal, ModalBody, ModalFooter, ModalHeader, Row } from 'reactstrap'
+import { Alert, Button, Col, Form, FormGroup, Input, Label, Modal, ModalBody, ModalFooter, ModalHeader, Row } from 'reactstrap'
 import { useUser } from './UserProvider'
 import api from '../api'
-import PhoneInput from 'react-phone-input-2'
 import { useAuth, ValidatorProvider } from 'react-admin-base'
-import { CheckBox, SingleFilePicker, Validator, ValueValidator } from 'react-admin-base-bootstrap'
+import { Validator, ValueValidator } from 'react-admin-base-bootstrap'
 
 const LoginContext = createContext()
 
@@ -110,13 +109,14 @@ function LoginModal({ onDone }) {
             {!loading ? 'Login' : <><i className='fas fa-spin fa-spinner' /> Loading...</>}
           </Button>
 
-          <a href={'https://portal.iseser.com/register'} target={'_blank'} className={'btn button btn-primary w-100 '}>
+          {error && <Alert color='danger'>{error.message}</Alert>}
+          <Button type='button' onClick={() => setLogin(2)} className={'btn button btn-primary w-100 '}>
             Register an account
-          </a>
+          </Button>
 
-          <a href={'https://portal.iseser.com/reset'} target={'_blank'} className={'btn button btn-outline-primary w-100'}>
+          <Button type='button' outline color='primary' onClick={() => setLogin(3)} className={'w-100'}>
             Forgot password
-          </a>
+          </Button>
         </ModalFooter>
       </Form>
     </ValidatorProvider>
@@ -133,7 +133,7 @@ function VerifyModal({ url, body, onClose, onSuccess }) {
 
     setLoading(true)
     try {
-      const newUrl = url + '&code=' + code
+      const newUrl = url + (url.includes('?') ? '&' : '?') + 'code=' + encodeURIComponent(code)
 
       await api(newUrl)
 
@@ -165,6 +165,7 @@ function VerifyModal({ url, body, onClose, onSuccess }) {
           </FormGroup>
         </ModalBody>
         <ModalFooter>
+          {error && <Alert color='danger'>{error.message}</Alert>}
           <Button block color='primary' disabled={!!loading}>
             {!loading ? 'Verify' : <><i className='fas fa-spin fa-spinner' /> Loading...</>}
           </Button>
@@ -178,10 +179,8 @@ function RegisterModal({ onDone }) {
   const [data, setData] = useReducer((a, b) => ({ ...a, ...b }), {})
   const [error, setError] = useState()
   const [loading, setLoading] = useState(false)
-  const [url, setUrl] = useState()
   const auth = useAuth() || []
-  const [, login] = auth
-  const [checked, setChecked] = useReducer(a => !a, false)
+  const [authApi] = auth
 
   const onLogin = useCallback(async function(e) {
     e.preventDefault()
@@ -189,52 +188,24 @@ function RegisterModal({ onDone }) {
     setLoading(true)
     try {
 
-      const url = await api('/register', {
+      await api('/register', {
         method: 'POST',
-        body: JSON.stringify(data),
+        body: JSON.stringify({name: data.name, surname: data.surname, email: data.email, password: data.password}),
         headers: {
           'Content-Type': 'application/json'
         }
       })
 
-      setUrl(url)
-    } catch (e) {
-      setError(e)
-    } finally {
-      setLoading(false)
-    }
-  }, [data, onDone])
-
-  const handleLogin = useCallback(async function(finalUrl) {
-    setLoading(true)
-    try {
-      await api(finalUrl, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      })
-
-      await login(data.email, data.password)
+      await authApi.log_in(data.email, data.password)
       onDone()
     } catch (e) {
       setError(e)
     } finally {
-      setUrl(null)
       setLoading(false)
     }
-  }, [data, setLoading, setUrl, onDone])
+  }, [data, authApi, onDone])
 
-  if (url)
-    return <VerifyModal
-      url={url}
-      body={data}
-      onClose={onDone}
-      onSuccess={handleLogin}
-    />
-
-  return <Modal size={'xl'} isOpen toggle={onDone}>
+  return <Modal isOpen toggle={onDone}>
     <ModalHeader toggle={onDone}>
       Register
     </ModalHeader>
@@ -243,26 +214,32 @@ function RegisterModal({ onDone }) {
         <ModalBody>
           <Row className='mb-3'>
             <Col md='2'>
-              <Label htmlFor='text-input'>Name & Surname</Label>
+              <Label htmlFor='register-name'>Name</Label>
             </Col>
             <Col md='10'>
               <Validator name='name' type='required'>
                 <Input
+                  id='register-name'
                   type='text'
-                  value={data.name}
+                  value={data.name || ''}
                   onChange={a => setData({ name: a.currentTarget.value })}
                   disabled={!!loading}
                 />
               </Validator>
             </Col>
           </Row>
+          <FormGroup>
+            <Label htmlFor='register-surname'>Surname</Label>
+            <Input id='register-surname' value={data.surname || ''} disabled={loading}
+                   onChange={e => setData({surname: e.currentTarget.value})} />
+          </FormGroup>
           <Row className='mb-3'>
             <Col md='2'>
-              <Label htmlFor='text-input'>E-Mail</Label>
+              <Label htmlFor='register-email'>E-Mail</Label>
             </Col>
             <Col md='10'>
-              <Validator name='email' type='required'>
-                <Input type='text' value={data.email}
+              <Validator name='email' type='required|email'>
+                <Input id='register-email' type='email' value={data.email || ''}
                        onChange={a => setData({ email: a.currentTarget.value })} />
               </Validator>
             </Col>
@@ -278,7 +255,7 @@ function RegisterModal({ onDone }) {
                 type='required'
               >
                 <Input
-                  minLength='6'
+                  minLength='12'
                   type='password'
                   value={data.password || ''}
                   onChange={(a) =>
@@ -306,7 +283,7 @@ function RegisterModal({ onDone }) {
                 }
               >
                 <Input
-                  minLength='6'
+                  minLength='12'
                   type='password'
                   value={data.password2 || ''}
                   onChange={(a) =>
@@ -319,133 +296,9 @@ function RegisterModal({ onDone }) {
             </Col>
           </Row>
 
-          <Row className='mb-3'>
-            <Col md='2'>
-              <Label>Phone</Label>
-            </Col>
-            <Col md='10'>
-              <Validator name='Phone' type='required'>
-                <PhoneInput
-                  country='ca'
-                  value={data.phone || ''}
-                  onChange={a => setData({ phone: a })}
-                />
-              </Validator>
-              <FormText>We will preferably use this phone number to contact you via WhatsApp.</FormText>
-            </Col>
-          </Row>
-          <Row className='mb-3'>
-            <Col md='2'>
-              <Label>Gender</Label>
-            </Col>
-            <Col md='10'>
-              <Validator name='gender' type='required'>
-                <Input
-                  type='select'
-                  value={data.gender || '0'}
-                  onChange={a => setData({ gender: +a.currentTarget.value })}
-                >
-                  <option value='0'>Female</option>
-                  <option value='1'>Male</option>
-                  <option value='2'>Other</option>
-                </Input>
-              </Validator>
-            </Col>
-          </Row>
-
-          <Row className='mb-3'>
-            <Col md='2'>
-              <Label htmlFor='text-input'>City</Label>
-            </Col>
-            <Col md='10'>
-              <Validator name='City' type='required'>
-                <Input type='text' value={data.city}
-                       onChange={a => setData({ city: a.currentTarget.value })} />
-              </Validator>
-            </Col>
-          </Row>
-          <FormGroup>
-            <Label>Affiliated school or work:</Label>
-            <Validator name='Affiliated school or work' type='required'>
-              <Input
-                type='textarea'
-
-                rows={2}
-                value={data.school_or_work || ''}
-                onChange={a => setData({
-                  school_or_work: a.currentTarget.value
-                })}
-              />
-            </Validator>
-          </FormGroup>
-
-          <Row className='mb-3'>
-            <Col md='5'>
-              <Label>ID Photo (Passport , Driver Licence, etc.)</Label>
-            </Col>
-            <Col md='7'>
-              <Validator name='ID Photo (Passport , Driver Licence, etc.)' type='required'>
-                <SingleFilePicker
-                  value={data.identification_file}
-                  onChange={a => setData({ identification_file: a })}
-                />
-              </Validator>
-              <FormText>This document is needed to prove that you are a real person.</FormText>
-            </Col>
-          </Row>
-          <hr />
-          <h3>Emergency Contact</h3>
-          <Row className='my-3'>
-            <Col md='3'>
-              <Label htmlFor='text-input'>Name & Surname</Label>
-            </Col>
-            <Col md='9'>
-              <Validator name='name' type='required'>
-                <Input
-                  type='text'
-                  value={data.ec_name}
-                  onChange={a => setData({ ec_name: a.currentTarget.value })}
-                />
-              </Validator>
-            </Col>
-          </Row>
-
-          <Row className='mb-3'>
-            <Col md='3'>
-              <Label htmlFor='text-input'>Relationship to tenant</Label>
-            </Col>
-            <Col md='9'>
-              <Validator name='name' type='required'>
-                <Input
-                  type='text'
-                  value={data.ec_relationship}
-                  onChange={a => setData({ ec_relationship: a.currentTarget.value })}
-                />
-              </Validator>
-            </Col>
-          </Row>
-
-          <Row className='mb-3'>
-            <Col md='3'>
-              <Label>Phone</Label> </Col>
-            <Col md='9'>
-              <Validator name='Phone' type='required'>
-                <PhoneInput
-                  country='ca'
-                  value={data.ec_phone || ''}
-                  onChange={a => setData({ ec_phone: a })}
-                />
-              </Validator>
-            </Col>
-          </Row>
-
-          <Validator name='confirmation' type='accepted'>
-            <CheckBox id='tos' checked={checked} onClick={setChecked}>
-              I agree to share my information. (We will never share your data with a 3rd party.)
-            </CheckBox>
-          </Validator>
         </ModalBody>
         <ModalFooter>
+          {error && <Alert color='danger'>{error.message}</Alert>}
           <Button block color='primary' disabled={!!loading}>
             {!loading ? 'Register' : <><i className='fas fa-spin fa-spinner' /> Loading...</>}
           </Button>
@@ -461,7 +314,7 @@ function ResetModal({ onDone }) {
   const [loading, setLoading] = useState(false)
   const [url, setUrl] = useState()
   const auth = useAuth() || []
-  const [, login] = auth
+  const [authApi] = auth
   const [finalUrl, setFinalUrl] = useState()
 
   const onLogin = useCallback(async function(e) {
@@ -487,7 +340,6 @@ function ResetModal({ onDone }) {
   }, [data, onDone])
 
   const handleOtpCorrect = useCallback(function(finalUrl) {
-    console.log('final url')
     setFinalUrl(finalUrl)
   }, [setFinalUrl])
 
@@ -504,7 +356,7 @@ function ResetModal({ onDone }) {
         }
       })
 
-      await login(data.email, data.password)
+      await authApi.log_in(data.email, data.password)
       onDone()
     } catch (e) {
       setError(e)
@@ -512,7 +364,7 @@ function ResetModal({ onDone }) {
       setUrl(null)
       setLoading(false)
     }
-  }, [data, setLoading, setUrl, onDone])
+  }, [data, authApi, finalUrl, onDone])
 
   if (url && !finalUrl)
     return <VerifyModal
@@ -553,7 +405,7 @@ function ResetModal({ onDone }) {
                   type='required'
                 >
                   <Input
-                    minLength='6'
+                    minLength='12'
                     type='password'
                     value={data.password || ''}
                     onChange={(a) =>
@@ -581,7 +433,7 @@ function ResetModal({ onDone }) {
                   }
                 >
                   <Input
-                    minLength='6'
+                    minLength='12'
                     type='password'
                     value={data.password2 || ''}
                     onChange={(a) =>
@@ -598,6 +450,7 @@ function ResetModal({ onDone }) {
 
         </ModalBody>
         <ModalFooter>
+          {error && <Alert color='danger'>{error.message}</Alert>}
           <Button block color='primary' disabled={!!loading}>
             {!loading ? 'Reset Password' : <><i className='fas fa-spin fa-spinner' /> Loading...</>}
           </Button>

@@ -1,5 +1,8 @@
 'use client'
 
+import {publicApiEndpoint} from '@/config/api.mjs'
+import {presentationPrefix} from '@/config/paper.mjs'
+
 import { useState } from 'react'
 import { PageHeaderEvent } from '../../../../../layout/Breadcrumb'
 
@@ -127,6 +130,7 @@ function getCitationRows(datas, year) {
 }
 
 export default function PaperPageClient({ datas, year }) {
+  const prefix = presentationPrefix(datas)
   const [copiedLabel, setCopiedLabel] = useState(null)
   const citationRows = getCitationRows(datas, year)
 
@@ -205,25 +209,25 @@ export default function PaperPageClient({ datas, year }) {
                     <div className='author-box recent-donate-item'>
                       <a className='reply__btn btn btn-dark w-100'
                          target='_blank'
-                         href={'https://api.iseser.com/doc/' + year + '/ISESER' + year + '-PROCEEDING-BOOK.pdf#page=' + (+(datas.paper_page || '').split('-')[0] + splitPpage[year])}>
+                         href={publicApiEndpoint + '/doc/' + year + '/ISESER' + year + '-PROCEEDING-BOOK.pdf#page=' + (+(datas.paper_page || '').split('-')[0] + splitPpage[year])}>
                         <i className='fa  fa-file-pdf-o'></i> Proceeding Book Page</a>
                     </div>
 
-                    {datas.pap_num && <>
+                    {datas.pap_num && prefix && <>
                       <div className='mb-2'>
                         <a className='reply__btn btn btn-danger w-100'
                            target='_blank'
-                           href={'https://api.iseser.com/doc/' + year + '/book/' + (datas.parampre && (datas.parampre.id === 97 ? 'O' :  datas.parampre.id === 463 ? 'O' : 'P')) + datas.pap_num + '.pdf'}>
+                           href={publicApiEndpoint + '/doc/' + year + '/book/' + prefix + datas.pap_num + '.pdf'}>
                           <i className='fa  fa-file-pdf-o'></i> Proceeding Part</a>
                       </div>
                       <div className='author-box recent-donate-item ps-0 ms-0 d-flex justify-content-between'>
                         <a className='reply__btn btn btn-warning w-100 '
                            target='_blank'
-                           href={'https://api.iseser.com/doc/' + year + '/book/COVER_AND_CONTENTS.pdf'}>
+                           href={publicApiEndpoint + '/doc/' + year + '/book/COVER_AND_CONTENTS.pdf'}>
                           <i className='fa  fa-file-pdf-o'></i> Cover & Content</a>
                         <a className='reply__btn btn btn-info w-100 ms-2'
                            target='_blank'
-                           href={'https://api.iseser.com/doc/' + year + '/ISESER' + year + '-FINAL-PROGRAM.pdf'}>
+                           href={publicApiEndpoint + '/doc/' + year + '/ISESER' + year + '-FINAL-PROGRAM.pdf'}>
                           <i className='fa  fa-file-pdf-o'></i> Final Program</a>
                       </div>
                     </>
@@ -256,25 +260,25 @@ export default function PaperPageClient({ datas, year }) {
                   <div className='author-box recent-donate-item'>
                     <a className='reply__btn btn btn-dark w-100'
                        target='_blank'
-                       href={'https://api.iseser.com/doc/' + year + '/ISESER' + year + '-ABSTRACT-BOOK.pdf#page=' + (+(datas.paper_abst_page || '').split('-')[0] + splitApage[year])}>
+                       href={publicApiEndpoint + '/doc/' + year + '/ISESER' + year + '-ABSTRACT-BOOK.pdf#page=' + (+(datas.paper_abst_page || '').split('-')[0] + splitApage[year])}>
                       <i className='fa  fa-file-pdf-o'></i> Abstract Book</a>
                   </div>
                 }
-                {datas.pap_num && <>
+                {datas.pap_num && prefix && <>
                   <div className='mb-2'>
                     <a className='reply__btn btn btn-danger w-100'
                        target='_blank'
-                       href={'https://api.iseser.com/doc/' + year + '/book/' + (datas.parampre && datas.parampre.id === 97 ? 'O' : 'P') + datas.pap_num + '.pdf'}>
+                       href={publicApiEndpoint + '/doc/' + year + '/book/' + prefix + datas.pap_num + '.pdf'}>
                       <i className='fa  fa-file-pdf-o'></i> Abstract Part</a>
                   </div>
                   <div className='author-box recent-donate-item ps-0 ms-0 d-flex justify-content-between'>
                     <a className='reply__btn btn btn-warning w-100 '
                        target='_blank'
-                       href={'https://api.iseser.com/doc/' + year + '/book/COVER_AND_CONTENTS.pdf'}>
+                       href={publicApiEndpoint + '/doc/' + year + '/book/COVER_AND_CONTENTS.pdf'}>
                       <i className='fa  fa-file-pdf-o'></i> Cover & Content</a>
                     <a className='reply__btn btn btn-info w-100 ms-2'
                        target='_blank'
-                       href={'https://api.iseser.com/doc/' + year + '/ISESER' + year + '-FINAL-PROGRAM.pdf'}>
+                       href={publicApiEndpoint + '/doc/' + year + '/ISESER' + year + '-FINAL-PROGRAM.pdf'}>
                       <i className='fa  fa-file-pdf-o'></i> Final Program</a>
                   </div>
                 </>

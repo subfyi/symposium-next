@@ -1,7 +1,23 @@
-import { randomTimeString } from '../../../../../components/randomTimeString'
+import {publicApiEndpoint} from '@/config/api.mjs'
+import {presentationPrefix} from '@/config/paper.mjs'
+import {notFound} from 'next/navigation'
+import {cache} from 'react'
 import PaperPageClient from './client'
 import api from '../../../../../api'
 import Script from 'next/script'
+
+const getPaper = cache(async (id, year) => {
+  if (!/^\d+$/.test(id) || !/^\d{4}$/.test(year)) notFound()
+  let paper
+  try {
+    paper = await api('/submission/' + id)
+  } catch (error) {
+    if (error.status === 404) notFound()
+    throw error
+  }
+  if (`${paper.title_year}` !== year) notFound()
+  return paper
+})
 
 const months = {
   '2016': '05',
@@ -33,9 +49,9 @@ const proceedingIsbn = {
 }
 
 function getPdfUrl(datas, year) {
-  if (datas.paper_page >= 0 && datas.pap_num) {
-    const prefix = datas.parampre && (datas.parampre.id === 97 || datas.parampre.id === 463) ? 'O' : 'P'
-    return `https://api.iseser.com/doc/${year}/book/${prefix}${datas.pap_num}.pdf`
+  const prefix = presentationPrefix(datas)
+  if (datas.paper_page != null && datas.paper_page >= 0 && datas.pap_num && prefix) {
+    return `${publicApiEndpoint}/doc/${year}/book/${prefix}${datas.pap_num}.pdf`
   }
 
   if (datas.paper_external) {
@@ -67,7 +83,7 @@ export async function generateMetadata({ params }) {
   const resolvedParams = await Promise.resolve(params)
   const year = resolvedParams?.id
 
-  const datas = await api('/api/submission/' + resolvedParams.slug)
+  const datas = await getPaper(resolvedParams.slug, year)
   const displayTitle = getDisplayTitle(datas)
   const uppercaseTitle = displayTitle.toUpperCase()
   const authorsList = datas.authors.map(author => `${author.first_name} ${author.last_name}`)
@@ -124,8 +140,8 @@ export async function generateMetadata({ params }) {
 export default async function Page({ params }) {
   const resolvedParams = await Promise.resolve(params)
 
-  var [datas] = await Promise.all([api('/api/submission/' + resolvedParams?.slug + '?e' + randomTimeString)])
   const year = resolvedParams?.id
+  const datas = await getPaper(resolvedParams.slug, year)
   const displayTitle = getDisplayTitle(datas)
   const canonicalUrl = `https://iseser.com/year/${year}/paper/${resolvedParams.slug}/`
   const pdfUrl = getPdfUrl(datas, year)

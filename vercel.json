@@ -3,12 +3,12 @@
   "redirects": [
     {
       "source": "/doc/:path*",
-      "destination": "https://api.iseser.com/doc/:path*",
+      "destination": "https://iseser.com/api/doc/:path*",
       "statusCode": 301
     },
     {
       "source": "/dok/:path*",
-      "destination": "https://api.iseser.com/doc/:path*",
+      "destination": "https://iseser.com/api/doc/:path*",
       "statusCode": 301
     },
     {

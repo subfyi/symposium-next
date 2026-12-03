@@ -6,6 +6,7 @@ import LoginProvider from '@/providers/LoginProvider'
 import { UserProvider } from '@/providers/UserProvider'
 import UploadConfig from '@/providers/UploadProvider'
 import { IntlProvider } from 'react-intl'
+import {publicApiEndpoint} from '../config/api.mjs'
 
 const languages = {
   en: {
@@ -28,9 +29,11 @@ export default function ReactAdminApp({ children }) {
     return children
   }
 
-  return <App id='iseser' endpoint={process.env.ENDPOINT} name='ISESER'>
+  return <App id='iseser' endpoint={publicApiEndpoint} name='ISESER'>
     <IntlProvider locale='en' messages={languages.en.messages}>
-      <AuthProvider tokenEndpoint='/oauth/token' client_id='2' client_secret='JjPIsb7TNCf7ysEfs0JDhl5XXBgIVh6dMRLMCrb9'>
+      <AuthProvider tokenEndpoint='/token'
+        client_id={process.env.NEXT_PUBLIC_CLIENT_ID || 'symposium-website'}
+        client_secret={process.env.NEXT_PUBLIC_CLIENT_SECRET || 'symposium-website'}>
         <UploadConfig>
           <UserProvider>
             <LoginProvider>

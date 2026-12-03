@@ -10,9 +10,9 @@ export function useUser() {
 export function UserProvider({ children }) {
     const auth = useAuth() || [];
     const [ api, is_logged_in ] = auth;
-    const [user] = useFetch(is_logged_in && '/api/user/me');
+    const [user] = useFetch(is_logged_in && '/user/me');
 
-    return <UserContext.Provider value={user}>
+    return <UserContext.Provider value={is_logged_in ? user : null}>
         {children}
     </UserContext.Provider>
 }

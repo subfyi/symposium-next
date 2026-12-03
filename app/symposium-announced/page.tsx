@@ -44,7 +44,7 @@ export default function Page() {
 
                 <div className='section__desc'>
                   <div className='form-group'>
-                    <p>Full paper submission is now open in <a href='//portal.iseser.com/submission/create'>user area</a>.{' '} There are three choices for paper submission.
+                    <p>Full paper submission is now open in <a href='/portal/submission/create'>user area</a>.{' '} There are three choices for paper submission.
 
                     </p>
                     <ul>

@@ -2,9 +2,10 @@ import { getServerSideSitemap } from 'next-sitemap'
 import api from '../../../../../api'
 import { notFound } from 'next/navigation'
 import { randomTimeString } from '../../../../../components/randomTimeString'
+import {publicApiEndpoint} from '../../../../../config/api.mjs'
 
 const endpoint = 'https://iseser.com'
-const apipoint = 'https://api.iseser.com/'
+const apipoint = publicApiEndpoint + '/'
 
 export async function GET(request, { params }) {
   const { year, page } = await Promise.resolve(params)
@@ -66,8 +67,8 @@ export async function GET(request, { params }) {
       { loc: `${endpoint}/year/${year}/` },
       ...data.data.map(a => ({ loc: `${endpoint}/year/${year}/paper/${a.id}/` })),
       ...data2.data.map(a => ({ loc: `${endpoint}/year/${year}/paper/${a.id}/` })),
-      ...data.data.map((a, index) => ({ loc: `${apipoint}doc/${year}/book/O${index + 1}.pdf` })),
-      ...data2.data.map((a, index) => ({ loc: `${apipoint}doc/${year}/book/P${index + 1}.pdf` }))
+      ...data.data.filter(a => a.pap_num).map(a => ({ loc: `${apipoint}doc/${year}/book/O${a.pap_num}.pdf` })),
+      ...data2.data.filter(a => a.pap_num).map(a => ({ loc: `${apipoint}doc/${year}/book/P${a.pap_num}.pdf` }))
     ]
   )
 }

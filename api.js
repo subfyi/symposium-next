@@ -1,31 +1,22 @@
-export default async (url, params) => {
-    var task;
+import {normalizeApiUrl, publicApiEndpoint, serverApiEndpoint} from './config/api.mjs';
 
-    var newParams = params && {...params, headers: {'Accept': 'application/json', ...(params.headers || {})}};
+export {normalizeApiUrl} from './config/api.mjs';
 
-    if (url.startsWith('/')) {
-        task = fetch(process.env.ENDPOINT + url, newParams);
-    } else {
-        task = fetch(url, newParams);
+export default async function api(path, options = {}) {
+    const endpoint = typeof window === 'undefined' ? serverApiEndpoint : publicApiEndpoint;
+    const headers = new Headers(options.headers);
+    if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+    const response = await fetch(normalizeApiUrl(path, endpoint), {cache: 'no-store', ...options, headers});
+    const text = await response.text();
+    let body;
+    try {
+        body = text ? JSON.parse(text) : null;
+    } catch {
+        throw new Error(`Invalid API response (${response.status}) on ${path}`);
     }
-
-    var data = await task;
-
-    switch (data.status) {
-        case 200:
-            return await data.json();
-        case 204:
-            return true;
-        case 404:
-            throw new Error(`404 on ${url}`);
-        default:
-            let error;
-            try {
-                error = await data.json();
-            } catch (e) {
-                throw new Error('Invalid response on ' + url);
-            }
-
-            throw new Error(error.message);
-    }
-};
+    if (response.ok) return body ?? true;
+    const validation = body?.errors && Object.values(body.errors).flat().join(' ');
+    const error = new Error(body?.message || validation || body?.title || `API request failed (${response.status})`);
+    error.status = response.status;
+    throw error;
+}

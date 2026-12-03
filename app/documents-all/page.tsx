@@ -1,3 +1,4 @@
+import {publicApiEndpoint} from '@/config/api.mjs'
 import { PageHeader } from '@/layout/Breadcrumb'
 import Link from 'next/link'
 import Announcement from '@/components/Announcement'
@@ -17,9 +18,9 @@ export const metadata = {
 export function DocumentWithYear({ year }: any) {
   return <>
     <ul className='icon dashed'>
-      <li><a href={'https://api.iseser.com/doc/' + year + '/ISESER' + year + '-BANNER.pdf?e' + randomTimeString} target='_blank'><i className='fa-regular fa-file-pdf'></i> BANNER</a></li>
-      <li><a href={'https://api.iseser.com/doc/' + year + '/ISESER' + year + '-FINAL-PROGRAM.pdf?e' + randomTimeString} target='_blank' rel='noopener noreferrer'><i className='fa-regular fa-file-pdf'></i> FINAL PROGRAM</a></li>
-      <li><a href={'https://api.iseser.com/doc/' + year + '/ISESER' + year + '-PROCEEDING-BOOK.pdf?e' + randomTimeString} target='_blank' rel='noopener noreferrer'><i className='fa-regular fa-file-pdf'></i> PROCEEDING BOOK DRAFT</a></li>
+      <li><a href={publicApiEndpoint + '/doc/' + year + '/ISESER' + year + '-BANNER.pdf?e' + randomTimeString} target='_blank'><i className='fa-regular fa-file-pdf'></i> BANNER</a></li>
+      <li><a href={publicApiEndpoint + '/doc/' + year + '/ISESER' + year + '-FINAL-PROGRAM.pdf?e' + randomTimeString} target='_blank' rel='noopener noreferrer'><i className='fa-regular fa-file-pdf'></i> FINAL PROGRAM</a></li>
+      <li><a href={publicApiEndpoint + '/doc/' + year + '/ISESER' + year + '-PROCEEDING-BOOK.pdf?e' + randomTimeString} target='_blank' rel='noopener noreferrer'><i className='fa-regular fa-file-pdf'></i> PROCEEDING BOOK DRAFT</a></li>
       <li><Link href={'../year/' + year}><i className='fa-regular fa-file-code'></i> ABSTRACTS ONLINE VIEW</Link></li>
     </ul>
   </>
@@ -28,11 +29,11 @@ export function DocumentWithYear({ year }: any) {
 export function DocumentWithYearOld({ year, onlyAbsctract }: any) {
   return <>
     <ul className='icon dashed'>
-      <li><a href={'https://api.iseser.com/doc/' + year + '/ISESER' + year + '-BANNER.pdf?e' + randomTimeString} target='_blank' rel='noopener noreferrer'><i className='fa-regular fa-file-pdf'></i> BANNER</a></li>
-      {year != 2023 && <li><a href={'https://api.iseser.com/doc/' + year + '/ISESER' + year + '-BROCHURE.pdf?e' + randomTimeString} target='_blank' rel='noopener noreferrer'><i className='fa-regular fa-file-pdf'></i> BROCHURE</a></li>}
-      <li><a href={'https://api.iseser.com/doc/' + year + '/ISESER' + year + '-FINAL-PROGRAM.pdf?e' + randomTimeString} target='_blank' rel='noopener noreferrer'><i className='fa-regular fa-file-pdf'></i> FINAL PROGRAM </a></li>
-      {!!onlyAbsctract && <li><a href='https://api.iseser.com/doc/2018/ISESER2018-ABSTRACT-BOOK.pdf' target='_blank'><i className='fa-regular fa-file-pdf'></i> ABSTRACT BOOK</a></li>}
-      {!onlyAbsctract && <li><a href={'https://api.iseser.com/doc/' + year + '/ISESER' + year + '-PROCEEDING-BOOK.pdf?e' + randomTimeString} target='_blank' rel='noopener noreferrer'><i className='fa-regular fa-file-pdf'></i> PROCEEDING BOOK</a></li>}
+      <li><a href={publicApiEndpoint + '/doc/' + year + '/ISESER' + year + '-BANNER.pdf?e' + randomTimeString} target='_blank' rel='noopener noreferrer'><i className='fa-regular fa-file-pdf'></i> BANNER</a></li>
+      {year != 2023 && <li><a href={publicApiEndpoint + '/doc/' + year + '/ISESER' + year + '-BROCHURE.pdf?e' + randomTimeString} target='_blank' rel='noopener noreferrer'><i className='fa-regular fa-file-pdf'></i> BROCHURE</a></li>}
+      <li><a href={publicApiEndpoint + '/doc/' + year + '/ISESER' + year + '-FINAL-PROGRAM.pdf?e' + randomTimeString} target='_blank' rel='noopener noreferrer'><i className='fa-regular fa-file-pdf'></i> FINAL PROGRAM </a></li>
+      {!!onlyAbsctract && <li><a href={publicApiEndpoint + "/doc/2018/ISESER2018-ABSTRACT-BOOK.pdf"} target='_blank'><i className='fa-regular fa-file-pdf'></i> ABSTRACT BOOK</a></li>}
+      {!onlyAbsctract && <li><a href={publicApiEndpoint + '/doc/' + year + '/ISESER' + year + '-PROCEEDING-BOOK.pdf?e' + randomTimeString} target='_blank' rel='noopener noreferrer'><i className='fa-regular fa-file-pdf'></i> PROCEEDING BOOK</a></li>}
       <li><Link href={'../year/' + year}><i className='fa-regular fa-file-code'></i> ABSTRACTS ONLINE VIEW</Link></li>
     </ul>
   </>
@@ -124,10 +125,10 @@ export default function Page() {
               <p className='section__meta'>2017 SYMPOSIUM (UCMOS)</p>
               <div className='section__desc'>
                 <ul className='icon'>
-                  <li><a href='https://api.iseser.com/doc/2017/2nd-UCMOS.jpg' target='_blank'><i className='fa-regular fa-file-image' aria-hidden='true'></i> BANNER</a></li>
-                  <li><a href='https://api.iseser.com/doc/2017/Duyuru-Konya1-5.pdf' target='_blank'><i className='fa-regular fa-file-pdf'></i> ANNOUNCEMENT</a></li>
-                  <li><a href='https://api.iseser.com/doc/2017/UCMOS_KONGRE_PROGRAMI.pdf' target='_blank'><i className='fa-regular fa-file-pdf' aria-hidden='true'></i> FINAL PROGRAM</a></li>
-                  <li><a href='https://api.iseser.com/doc/2017/ISESER2017-PROCEEDING-BOOK.pdf' target='_blank'><i className='fa-regular fa-file-pdf'></i> PROCEEDING BOOK</a></li>
+                  <li><a href={publicApiEndpoint + "/doc/2017/2nd-UCMOS.jpg"} target='_blank'><i className='fa-regular fa-file-image' aria-hidden='true'></i> BANNER</a></li>
+                  <li><a href={publicApiEndpoint + "/doc/2017/Duyuru-Konya1-5.pdf"} target='_blank'><i className='fa-regular fa-file-pdf'></i> ANNOUNCEMENT</a></li>
+                  <li><a href={publicApiEndpoint + "/doc/2017/UCMOS_KONGRE_PROGRAMI.pdf"} target='_blank'><i className='fa-regular fa-file-pdf' aria-hidden='true'></i> FINAL PROGRAM</a></li>
+                  <li><a href={publicApiEndpoint + "/doc/2017/ISESER2017-PROCEEDING-BOOK.pdf"} target='_blank'><i className='fa-regular fa-file-pdf'></i> PROCEEDING BOOK</a></li>
                 </ul>
               </div>
             </div>
@@ -137,10 +138,10 @@ export default function Page() {
               <p className='section__meta'>2016 SYMPOSIUM (UCMOS)</p>
               <div className='section__desc'>
                 <ul className='icon'>
-                  <li><a href='https://api.iseser.com/doc/2016/afis4.jpg' target='_blank'><i className='fa-regular fa-file-image' aria-hidden='true'></i> BANNER </a></li>
-                  <li><a href='https://api.iseser.com/doc/2016/Duyuru-Konya.pdf' target='_blank'><i className='fa-regular fa-file-pdf'></i> ANNOUNCEMENT</a></li>
-                  <li><a href='https://api.iseser.com/doc/2016/UCMOS_KONGRE_PROGRAMI.pdf' target='_blank'><i className='fa-regular fa-file-pdf' aria-hidden='true'></i> FINAL PROGRAM</a></li>
-                  <li><a href='https://api.iseser.com/doc/2016/ISESER2016-PROCEEDING-BOOK.pdf' target='_blank'><i className='fa-regular fa-file-pdf'></i> PROCEEDING BOOK</a></li>
+                  <li><a href={publicApiEndpoint + "/doc/2016/afis4.jpg"} target='_blank'><i className='fa-regular fa-file-image' aria-hidden='true'></i> BANNER </a></li>
+                  <li><a href={publicApiEndpoint + "/doc/2016/Duyuru-Konya.pdf"} target='_blank'><i className='fa-regular fa-file-pdf'></i> ANNOUNCEMENT</a></li>
+                  <li><a href={publicApiEndpoint + "/doc/2016/UCMOS_KONGRE_PROGRAMI.pdf"} target='_blank'><i className='fa-regular fa-file-pdf' aria-hidden='true'></i> FINAL PROGRAM</a></li>
+                  <li><a href={publicApiEndpoint + "/doc/2016/ISESER2016-PROCEEDING-BOOK.pdf"} target='_blank'><i className='fa-regular fa-file-pdf'></i> PROCEEDING BOOK</a></li>
                 </ul>
               </div>
             </div>
